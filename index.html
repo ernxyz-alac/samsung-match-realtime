@@ -260,22 +260,30 @@
 
 <script>
     (function() {
-        // Use actual viewport dimensions (no URL params)
-        const targetWidth = window.innerWidth;
-        const targetHeight = window.innerHeight;
+        // ----- ROBUST LAYOUT DETECTION (same as countdown) -----
+        const screenWidth = window.screen.width;
+        const innerWidth = window.innerWidth;
+        const availWidth = window.screen.availWidth;
+        const effectiveWidth = Math.max(screenWidth, innerWidth, availWidth);
         
+        const screenHeight = window.screen.height;
+        const isKnownIconicRes = (screenWidth === 1920 && screenHeight === 1079) ||
+                                  (screenWidth === 2320 && screenHeight === 600) ||
+                                  (screenWidth >= 2000 && screenHeight <= 700);
+        
+        const isIconic = (effectiveWidth > 768) || isKnownIconicRes;
+        
+        // Debug (optional, remove later)
+        console.log(`[Match] screen: ${screenWidth}x${screenHeight}, inner: ${innerWidth}, effective: ${effectiveWidth}, isIconic: ${isIconic}`);
+        
+        // Apply viewport dimensions to CSS variables
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
         const root = document.documentElement;
-        root.style.setProperty('--screen-width', targetWidth + 'px');
-        root.style.setProperty('--screen-height', targetHeight + 'px');
+        root.style.setProperty('--screen-width', viewportWidth + 'px');
+        root.style.setProperty('--screen-height', viewportHeight + 'px');
         
-        const ratio = targetWidth / targetHeight;
-        let isIconic = false;
-        
-        // Iconic detection: exact 1920x1079 OR ultra-wide
-        if ((targetWidth === 1920 && targetHeight === 1079) || ratio >= 3.2 || (targetWidth >= 2000 && targetHeight <= 700)) {
-            isIconic = true;
-        }
-        
+        // Apply layout class
         if (isIconic) {
             document.body.classList.add('iconic-layout');
             document.body.classList.remove('regular-layout');
