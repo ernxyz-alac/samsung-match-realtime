@@ -141,7 +141,6 @@
             color: black;
             align-self: center;
             line-height: 1;
-
             padding-bottom: 35%;
         }
         
@@ -263,14 +262,9 @@
 
 <script>
     (function() {
-        const urlParams = new URLSearchParams(window.location.search);
-        let targetWidth = parseInt(urlParams.get('width'));
-        let targetHeight = parseInt(urlParams.get('height'));
-        
-        if (isNaN(targetWidth) || isNaN(targetHeight)) {
-            targetWidth = window.innerWidth;
-            targetHeight = window.innerHeight;
-        }
+        // ----- FIX: Always use actual viewport dimensions (no URL params) -----
+        const targetWidth = window.innerWidth;
+        const targetHeight = window.innerHeight;
         
         const root = document.documentElement;
         root.style.setProperty('--screen-width', targetWidth + 'px');
