@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Samsung match realtime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Samsung Match | México vs Sudáfrica 2026 | Live Score</title>
     <style>
         @font-face {
             font-family: "Avant";
@@ -15,172 +14,484 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none;
         }
 
         html, body {
             height: 100%;
+            width: 100%;
         }
 
         body {
             font-family: "Avant", sans-serif;
             overflow: hidden;
+            background-color: black;
         }
 
         :root {
-            --accent-color: #7E01A7;
-
-            --iconic-bg: url('./media/landscape.jpg');
-            --regular-bg: url('./media/square.jpg');
-
             --screen-width: 100vw;
             --screen-height: 100vh;
-
-            /* BASE (landscape default) */
-            --countdown-prefix-size: calc(var(--screen-height) * 0.04);
-            --countdown-text-1-size: calc(var(--screen-height) * 0.18);
-            --countdown-text-2-size: calc(var(--screen-height) * 0.10);
+            
+            --match-time-size: calc(var(--screen-height) * 0.14);
+            --team-name-size: calc(var(--screen-height) * 0.055);
+            --vs-size: calc(var(--screen-height) * 0.06);
+            --score-size: calc(var(--screen-height) * 0.4);
         }
 
         #main-container {
             width: var(--screen-width);
             height: var(--screen-height);
             position: relative;
-
-            background-image: var(--iconic-bg);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            overflow: hidden;
         }
-
-        #countdown-container {
+        
+        .bg-media {
             position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+        
+        .header-stack {
+            position: absolute;
+            z-index: 2;
+            width: auto;
+            transition: opacity 0.2s ease;
+        }
+        
+        .header-stack.hidden-content {
+            opacity: 0;
+            visibility: hidden;
+        }
 
-            top: calc(var(--screen-height) * 0.35);
-            left: calc(var(--screen-width) * 0.70);
-            transform: translateX(-50%);
-
+        /* ========== REGULAR LAYOUT ========== */
+        .regular-layout .header-stack {
+            right: 5%;
+            top: 2%;
+            height: 100%;
             display: flex;
-            gap: calc(var(--screen-width) * 0.02);
-
-            color: white;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            width: auto;
+            max-width: 55%;
+        }
+        
+        .regular-layout .match-time-wrapper {
             text-align: center;
+            width: 100%;
         }
-
-        #countdown-item {
+        
+        .regular-layout #match-time-text {
+            font-size: var(--match-time-size);
+            font-weight: bold;
+            color: black;
+            display: inline-block;
+            padding: 0.2rem 1.2rem;
+        }
+        
+        .regular-layout .teams-stack {
             display: flex;
-            flex-direction: row;
-            align-items: flex-start;
-            gap: 0.5rem;
-            white-space: nowrap;
+            justify-content: flex-end;
+            width: 100%;
+            margin-bottom: 1rem;
         }
-
-        #countdown-prefix {
-            font-size: var(--countdown-prefix-size);
-            font-weight: bold;
-            padding-top: 30px;
-
-            color: white;
-        }
-
-        #countdown-text-1 {
-            font-size: var(--countdown-text-1-size);
-            font-weight: bold;
-        }
-
-        #countdown-text-2 {
-            font-size: var(--countdown-text-2-size);
-            padding-left: 5px;
-            align-self: center;
-            padding-top: 20px;
-        }
-
-        /* ===== SQUARE (unchanged) ===== */
-        .regular-layout {
-            --countdown-prefix-size: calc(var(--screen-height) * 0.06);
-            --countdown-text-1-size: calc(var(--screen-height) * 0.25);
-            --countdown-text-2-size: calc(var(--screen-height) * 0.14);
-        }
-
-        .regular-layout #main-container {
-            background-image: var(--regular-bg);
-        }
-
-        .regular-layout #countdown-container {
-            top: calc(var(--screen-height) * 0.25);
-            left: calc(var(--screen-width) * 0.5);
-        }
-
-        .regular-layout #countdown-item {
+        
+        .regular-layout .teams-container {
+            display: flex;
             align-items: center;
+            gap: 1.5rem;
         }
-
-        .regular-layout #countdown-prefix {
+        
+        .regular-layout .team-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .regular-layout .team-name {
+            font-size: var(--team-name-size);
+            font-weight: bold;
+            color: black;
+        }
+        
+        .regular-layout .flag {
+            width: calc(var(--screen-width) * 0.16);
+            height: auto;
+            object-fit: contain;
+        }
+        
+        .regular-layout .score {
+            font-size: var(--score-size);
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            line-height: 1;
+            margin: 0;
             padding: 0;
         }
+        
+        .regular-layout .vs-container {
+            font-size: var(--vs-size);
+            font-weight: bold;
+            color: black;
+            align-self: center;
+            line-height: 1;
 
-        /* ===== LANDSCAPE (+50% SIZE BOOST) ===== */
-        .iconic-layout {
-            --countdown-prefix-size: calc(var(--screen-height) * 0.066);   /* 0.04 → 0.06 */
-            --countdown-text-1-size: calc(var(--screen-height) * 0.297);  /* 0.18 → 0.27 */
-            --countdown-text-2-size: calc(var(--screen-height) * 0.165);  /* 0.10 → 0.15 */
+            padding-bottom: 35%;
         }
-
-        .iconic-layout #main-container {
-            background-image: var(--iconic-bg);
+        
+        /* ========== ICONIC LAYOUT ========== */
+        .iconic-layout .header-stack {
+            top: 40%;
+            left: 45%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
-
+        
+        .iconic-layout #match-time-text {
+            font-size: calc(var(--screen-height) * 0.1);
+            font-weight: bold;
+            color: black;
+        }
+        
+        .iconic-layout .teams-stack {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .iconic-layout .teams-container {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .iconic-layout .team-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        
+        .iconic-layout .team-name {
+            font-size: calc(var(--screen-height) * 0.07);
+            font-weight: bold;
+            color: black;
+        }
+        
+        .iconic-layout .flag {
+            width: calc(var(--screen-width) * 0.12);
+            height: auto;
+            object-fit: contain;
+        }
+        
+        .iconic-layout .score {
+            font-size: calc(var(--screen-height) * 0.28);
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            line-height: 1;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .iconic-layout .vs-container {
+            font-size: calc(var(--screen-height) * 0.09);
+            font-weight: bold;
+            color: black;
+            align-self: center;
+            line-height: 1;
+            padding-bottom: 20%;
+        }
+        
+        /* Shared */
+        .flag {
+            display: block;
+            width: auto;
+            max-width: 260px;
+            height: auto;
+            max-height: 180px;
+            object-fit: contain;
+        }
+        
+        .team-name, .vs-container span {
+            white-space: nowrap;
+        }
     </style>
 </head>
-
 <body>
-    <div id="main-container">
-        <div id="countdown-container">
-            <div id="countdown-item">
-                <span id="countdown-prefix"></span>
-                <span id="countdown-text-1"></span>
-                <span id="countdown-text-2"></span>
+<div id="main-container">
+    <div id="bg-media-container"></div>
+    
+    <div class="header-stack" id="contentStack">
+        <div class="match-time-wrapper">
+            <span id="match-time-text">37'</span>
+        </div>
+        
+        <div class="teams-stack">
+            <div class="teams-container">
+                <!-- México -->
+                <div class="team-container">
+                    <span class="team-name">México</span>
+                    <img class="flag" src="./media/flags/m.png" alt="Bandera México" onerror="this.src='https://placehold.co/100x60?text=MX'">
+                    <span class="score" id="score-mexico">0</span>
+                </div>
+                <div class="vs-container">
+                    <span>VS</span>
+                </div>
+                <!-- Sudáfrica -->
+                <div class="team-container">
+                    <span class="team-name">Sudáfrica</span>
+                    <img class="flag" src="./media/flags/sa.png" alt="Bandera Sudáfrica" onerror="this.src='https://placehold.co/100x60?text=SA'">
+                    <span class="score" id="score-sudafrica">0</span>
+                </div>
             </div>
         </div>
     </div>
+</div>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const targetWidth = parseInt(urlParams.get('width')) || window.innerWidth;
-    const targetHeight = parseInt(urlParams.get('height')) || window.innerHeight;
-
-    const root = document.documentElement;
-
-    root.style.setProperty('--screen-width', `${targetWidth}px`);
-    root.style.setProperty('--screen-height', `${targetHeight}px`);
-
-    const isSquare = targetWidth >= 510 && targetWidth <= 767;
-
-    if (isSquare) {
-        document.body.classList.add('regular-layout');
-    } else {
-        document.body.classList.add('iconic-layout');
-    }
-
-    const targetDate = new Date('2026-03-26T00:00:00-04:00');
-    const now = new Date();
-
-    const remainingDays = Math.ceil(
-        (targetDate - now) / (1000 * 60 * 60 * 24)
-    );
-
-    document.getElementById('countdown-prefix').innerText =
-        remainingDays > 1 ? 'Faltan' : 'Falta';
-
-    document.getElementById('countdown-text-1').innerText =
-        remainingDays.toString().padStart(2, '0');
-
-    document.getElementById('countdown-text-2').innerText =
-        remainingDays > 1 ? 'días' : 'día';
-
-});
+    (function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        let targetWidth = parseInt(urlParams.get('width'));
+        let targetHeight = parseInt(urlParams.get('height'));
+        
+        if (isNaN(targetWidth) || isNaN(targetHeight)) {
+            targetWidth = window.innerWidth;
+            targetHeight = window.innerHeight;
+        }
+        
+        const root = document.documentElement;
+        root.style.setProperty('--screen-width', targetWidth + 'px');
+        root.style.setProperty('--screen-height', targetHeight + 'px');
+        
+        const ratio = targetWidth / targetHeight;
+        let isIconic = false;
+        if ((targetWidth === 2320 && targetHeight === 600) || ratio >= 3.2 || (targetWidth >= 2000 && targetHeight <= 700)) {
+            isIconic = true;
+        }
+        
+        if (isIconic) {
+            document.body.classList.add('iconic-layout');
+            document.body.classList.remove('regular-layout');
+        } else {
+            document.body.classList.add('regular-layout');
+            document.body.classList.remove('iconic-layout');
+        }
+        
+        let originalBgElement = null;
+        let originalBgType = '';
+        let goalBgElement = null;
+        let timeoutIds = [];
+        
+        const bgContainer = document.getElementById('bg-media-container');
+        const contentStack = document.getElementById('contentStack');
+        
+        function createOriginalBackground() {
+            if (isIconic) {
+                const video = document.createElement('video');
+                video.className = 'bg-media';
+                video.autoplay = true;
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.setAttribute('playsinline', '');
+                video.style.objectFit = 'cover';
+                video.style.width = '100%';
+                video.style.height = '100%';
+                
+                const source = document.createElement('source');
+                source.src = './media/iconic/display.mp4';
+                source.type = 'video/mp4';
+                video.appendChild(source);
+                
+                video.onerror = () => {
+                    video.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.className = 'bg-media';
+                    fallback.style.backgroundColor = '#1a0a2e';
+                    bgContainer.appendChild(fallback);
+                    originalBgElement = fallback;
+                    originalBgType = 'fallback';
+                };
+                
+                video.addEventListener('canplaythrough', () => video.play().catch(() => {}));
+                video.play().catch(() => {});
+                return { element: video, type: 'video' };
+            } else {
+                const img = document.createElement('img');
+                img.className = 'bg-media';
+                img.src = './media/regular/display.png';
+                img.alt = 'background';
+                img.style.objectFit = 'cover';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.onerror = () => {
+                    img.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.className = 'bg-media';
+                    fallback.style.backgroundColor = '#0a1a2f';
+                    bgContainer.appendChild(fallback);
+                    originalBgElement = fallback;
+                    originalBgType = 'fallback';
+                };
+                return { element: img, type: 'image' };
+            }
+        }
+        
+        function createGoalBackground() {
+            if (isIconic) {
+                const video = document.createElement('video');
+                video.className = 'bg-media';
+                video.autoplay = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.setAttribute('playsinline', '');
+                video.style.objectFit = 'cover';
+                video.style.width = '100%';
+                video.style.height = '100%';
+                video.loop = false;
+                
+                const source = document.createElement('source');
+                source.src = './media/iconic/goal.mp4';
+                source.type = 'video/mp4';
+                video.appendChild(source);
+                
+                video.onerror = () => {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'bg-media';
+                    fallback.style.backgroundColor = '#ff6600';
+                    bgContainer.appendChild(fallback);
+                    goalBgElement = fallback;
+                };
+                
+                video.play().catch(() => {});
+                return { element: video, type: 'video' };
+            } else {
+                const img = document.createElement('img');
+                img.className = 'bg-media';
+                img.src = './media/regular/goal.png';
+                img.alt = 'goal';
+                img.style.objectFit = 'cover';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.onerror = () => {
+                    img.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.className = 'bg-media';
+                    fallback.style.backgroundColor = '#ffaa33';
+                    bgContainer.appendChild(fallback);
+                    goalBgElement = fallback;
+                };
+                return { element: img, type: 'image' };
+            }
+        }
+        
+        const original = createOriginalBackground();
+        originalBgElement = original.element;
+        originalBgType = original.type;
+        bgContainer.appendChild(originalBgElement);
+        
+        const scoreMexicoSpan = document.getElementById('score-mexico');
+        const scoreSudafricaSpan = document.getElementById('score-sudafrica');
+        
+        function updateScoreAfterGoal() {
+            let currentMexico = parseInt(scoreMexicoSpan.innerText);
+            if (isNaN(currentMexico)) currentMexico = 0;
+            scoreMexicoSpan.innerText = currentMexico + 1;
+        }
+        
+        function showGoalFlash() {
+            contentStack.classList.add('hidden-content');
+            const goal = createGoalBackground();
+            goalBgElement = goal.element;
+            while (bgContainer.firstChild) {
+                bgContainer.removeChild(bgContainer.firstChild);
+            }
+            bgContainer.appendChild(goalBgElement);
+            if (isIconic && goalBgElement.tagName === 'VIDEO') {
+                const vid = goalBgElement;
+                vid.currentTime = 0;
+                vid.play().catch(() => {});
+            }
+        }
+        
+        function restoreOriginalAndUpdateScore() {
+            while (bgContainer.firstChild) {
+                bgContainer.removeChild(bgContainer.firstChild);
+            }
+            if (originalBgType === 'video' && originalBgElement.tagName === 'VIDEO') {
+                originalBgElement.play().catch(() => {});
+            }
+            bgContainer.appendChild(originalBgElement);
+            contentStack.classList.remove('hidden-content');
+            updateScoreAfterGoal();
+        }
+        
+        timeoutIds.forEach(id => clearTimeout(id));
+        timeoutIds = [];
+        
+        const goalTimeout = setTimeout(() => {
+            showGoalFlash();
+        }, 3000);
+        timeoutIds.push(goalTimeout);
+        
+        const restoreTimeout = setTimeout(() => {
+            restoreOriginalAndUpdateScore();
+        }, 3000 + 2000 + 1500);
+        timeoutIds.push(restoreTimeout);
+        
+        if (isIconic && originalBgElement.tagName === 'VIDEO') {
+            const forcePlayOriginal = () => {
+                if (originalBgElement.paused) {
+                    originalBgElement.play().catch(() => {});
+                }
+            };
+            const enablePlay = () => {
+                forcePlayOriginal();
+                document.removeEventListener('click', enablePlay);
+                document.removeEventListener('touchstart', enablePlay);
+            };
+            document.addEventListener('click', enablePlay);
+            document.addEventListener('touchstart', enablePlay);
+            const observer = new MutationObserver(() => {
+                if (bgContainer.contains(originalBgElement) && originalBgElement.paused) {
+                    originalBgElement.play().catch(() => {});
+                }
+            });
+            observer.observe(bgContainer, { childList: true });
+        }
+        
+        const allFlags = document.querySelectorAll('.flag');
+        allFlags.forEach(flag => {
+            flag.style.width = '';
+            flag.style.height = '';
+            flag.addEventListener('load', function() {
+                this.style.width = '';
+                this.style.height = '';
+            });
+        });
+        
+        scoreMexicoSpan.innerText = '0';
+        scoreSudafricaSpan.innerText = '0';
+        
+        const allElements = document.querySelectorAll('.teams-container, .match-time-wrapper');
+        allElements.forEach(el => {
+            el.style.backdropFilter = 'none';
+            el.style.filter = 'none';
+        });
+    })();
 </script>
-
 </body>
 </html>
