@@ -240,7 +240,6 @@
         
         <div class="teams-stack">
             <div class="teams-container">
-                <!-- México -->
                 <div class="team-container">
                     <span class="team-name">México</span>
                     <img class="flag" src="./media/flags/m.png" alt="Bandera México" onerror="this.src='https://placehold.co/100x60?text=MX'">
@@ -249,7 +248,6 @@
                 <div class="vs-container">
                     <span>VS</span>
                 </div>
-                <!-- Sudáfrica -->
                 <div class="team-container">
                     <span class="team-name">Sudáfrica</span>
                     <img class="flag" src="./media/flags/sa.png" alt="Bandera Sudáfrica" onerror="this.src='https://placehold.co/100x60?text=SA'">
@@ -262,7 +260,7 @@
 
 <script>
     (function() {
-        // ----- FIX: Always use actual viewport dimensions (no URL params) -----
+        // Use actual viewport dimensions (no URL params)
         const targetWidth = window.innerWidth;
         const targetHeight = window.innerHeight;
         
@@ -272,7 +270,9 @@
         
         const ratio = targetWidth / targetHeight;
         let isIconic = false;
-        if ((targetWidth === 2320 && targetHeight === 600) || ratio >= 3.2 || (targetWidth >= 2000 && targetHeight <= 700)) {
+        
+        // Iconic detection: exact 1920x1079 OR ultra-wide
+        if ((targetWidth === 1920 && targetHeight === 1079) || ratio >= 3.2 || (targetWidth >= 2000 && targetHeight <= 700)) {
             isIconic = true;
         }
         
